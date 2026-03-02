@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thumbs Detector 👍👎</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest"></script>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      transition: background 0.5s;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    #emoji {
+      font-size: 100px;
+      margin: 20px;
+    }
+    #confidence {
+      font-size: 20px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 15px 25px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: none;
+      background: black;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>👍 Thumbs Detector 👎</h1>
+  <button onclick="init()">Start Camera</button>
+  <div id="webcam-container"></div>
+  <div id="emoji">🤖</div>
+  <div id="confidence"></div>
+
+<script>
+  const URL = "https://teachablemachine.withgoogle.com/models/-lFRfGDC9/";  // <-- STUDENTS CHANGE THIS
+
+  let model, webcam, maxPredictions;
+
+  async function init() {
+    const modelURL = URL + "model.json";
+    const metadataURL = URL + "metadata.json";
+
+    model = await tmImage.load(modelURL, metadataURL);
+    maxPredictions = model.getTotalClasses();
+
+    webcam = new tmImage.Webcam(300, 300, true);
+    await webcam.setup();
+    await webcam.play();
+    window.requestAnimationFrame(loop);
+
+    document.getElementById("webcam-container").appendChild(webcam.canvas);
+  }
+
+  async function loop() {
+    webcam.update();
+    await predict();
+    window.requestAnimationFrame(loop);
+  }
+
+  async function predict() {
+    const prediction = await model.predict(webcam.canvas);
+
+    let thumbsUp = prediction[0];
+    let thumbsDown = prediction[1];
+
+    if (thumbsUp.probability > thumbsDown.probability) {
+      document.body.style.background = "#4CAF50";
+      document.getElementById("emoji").innerHTML = "👍";
+      document.getElementById("confidence").innerHTML =
+        "Confidence: " + (thumbsUp.probability * 100).toFixed(1) + "%";
+    } else {
+      document.body.style.background = "#f44336";
+      document.getElementById("emoji").innerHTML = "👎";
+      document.getElementById("confidence").innerHTML =
+        "Confidence: " + (thumbsDown.probability * 100).toFixed(1) + "%";
+    }
+  }
+</script>
+
+</body>
+</html>
